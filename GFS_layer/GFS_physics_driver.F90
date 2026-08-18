@@ -1701,8 +1701,10 @@ module module_physics_driver
       real(kind=kind_phys), dimension(size(Grid%xlon,1),Model%levs,Model%nctp) ::  &
            sigmai, vverti
 
-      !$ser verbatim integer :: mpi_rank, ier
+      !$ser verbatim integer :: mpi_rank, ier, lonr, nmtvr
       !$ser verbatim logical :: ser_on
+      !$ser verbatim real :: gwd_p_crit
+      !$ser verbatim real :: cdmbgwd(2)
 !
       !$ser verbatim ser_on = fs_is_serialization_on()
       !$ser verbatim call mpi_comm_rank(MPI_COMM_WORLD, mpi_rank, ier)
@@ -2402,7 +2404,13 @@ module module_physics_driver
       dtdt_gwdps = Statemid%stored_dtdt(:,:)  ! gwdps updates dtdt (need the initial value)
       
 !     write(0,*)' before gwd clstp=',clstp,' kdt=',kdt,' lat=',lat
-      if (ANY(Model%cdmbgwd > 0.)) then 
+      if (ANY(Model%cdmbgwd > 0.)) then
+        !$ser verbatim do k = 1, 2
+          !$ser verbatim cdmbgwd(k) = Model%cdmbgwd(k)
+        !$ser verbatim enddo
+        !$ser verbatim lonr = Model%lonr
+        !$ser verbatim gwd_p_crit = Model%gwd_p_crit
+        !$ser verbatim nmtvr = Model%nmtvr
         !$ser savepoint GWDPS-In
         !$ser data gwdps_a=Statemid%stored_dvdt gwdps_b=Statemid%stored_dudt gwdps_c=Statemid%stored_dtdt
         !$ser data gwdps_u=Statein%ugrs gwdps_v=Statein%vgrs gwdps_q=Statein%qgrs gwdps_q=Statein%qgrs
@@ -2410,8 +2418,8 @@ module module_physics_driver
         !$ser data gwdps_prsl=Statein%prsl gwdps_prslk=Statein%prslk gwdps_phii=Statein%phii 
         !$ser data gwdps_phil=Statein%phil gwdps_delt=dtp gwdps_hprime=Sfcprop%hprime(1,1) gwdps_oc=oc
         !$ser data gwdps_oa4=oa4 gwdps_clx=clx gwdps_theta=theta gwdps_sigma=sigma gwdps_gamma=gamma
-        !$ser data gwdps_elvmax=elvmax gwdps_dusfcg=dusfcg gwdps_dvsfcg=dvsfcg gwdpslonr=Model%lonr
-        !$ser data gwdps_cdmbgwd=Model%cdmbgwd gwdps_gwd_p_crit=Model%gwd_p_crit gwdps_nmtvr=Model%nmtvr
+        !$ser data gwdps_elvmax=elvmax gwdps_dusfcg=dusfcg gwdps_dvsfcg=dvsfcg gwdpslonr=lonr
+        !$ser data gwdps_cdmbgwd=cdmbgwd gwdps_gwd_p_crit=gwd_p_crit gwdps_nmtvr=nmtvr
          call gwdps(im, ix, im, levs, Statemid%stored_dvdt, Statemid%stored_dudt, Statemid%stored_dtdt,     &
                  Statein%ugrs, Statein%vgrs, Statein%tgrs,  &
                  Statein%qgrs, Statemid%stored_kpbl, Statein%prsi, Statemid%stored_del,     &
