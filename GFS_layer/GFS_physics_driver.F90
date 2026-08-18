@@ -2410,8 +2410,8 @@ module module_physics_driver
         !$ser data gwdps_prsl=Statein%prsl gwdps_prslk=Statein%prslk gwdps_phii=Statein%phii 
         !$ser data gwdps_phil=Statein%phil gwdps_delt=dtp gwdps_hprime=Sfcprop%hprime(1,1) gwdps_oc=oc
         !$ser data gwdps_oa4=oa4 gwdps_clx=clx gwdps_theta=theta gwdps_sigma=sigma gwdps_gamma=gamma
-        !$ser data gwdps_elvmax=elvmax gwdps_dusfcg=dusfcg gwdps_dvsfcg=dvsfcg gwdpslonr=lonr gwdps_nmtvr=nmtvr
-        !$ser data gwdps_cdmbgwd=cdmbgwd gwdps_gwd_p_crit=gwd_p_crit
+        !$ser data gwdps_elvmax=elvmax gwdps_dusfcg=dusfcg gwdps_dvsfcg=dvsfcg gwdpslonr=Model%lonr
+        !$ser data gwdps_cdmbgwd=Model%cdmbgwd gwdps_gwd_p_crit=Model%gwd_p_crit gwdps_nmtvr=Model%nmtvr
          call gwdps(im, ix, im, levs, Statemid%stored_dvdt, Statemid%stored_dudt, Statemid%stored_dtdt,     &
                  Statein%ugrs, Statein%vgrs, Statein%tgrs,  &
                  Statein%qgrs, Statemid%stored_kpbl, Statein%prsi, Statemid%stored_del,     &
