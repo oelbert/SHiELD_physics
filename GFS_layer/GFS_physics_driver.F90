@@ -2413,7 +2413,7 @@ module module_physics_driver
         !$ser verbatim nmtvr = Model%nmtvr
         !$ser savepoint GWDPS-In
         !$ser data gwdps_a=Statemid%stored_dvdt gwdps_b=Statemid%stored_dudt gwdps_c=Statemid%stored_dtdt
-        !$ser data gwdps_u=Statein%ugrs gwdps_v=Statein%vgrs gwdps_q=Statein%qgrs gwdps_q=Statein%qgrs
+        !$ser data gwdps_u=Statein%ugrs gwdps_v=Statein%vgrs gwdps_q=Statein%qgrs
         !$ser data gwdps_kpbl=Statemid%stored_kpbl gwdps_prsi=Statein%prsi gwdps_delp=Statemid%stored_del
         !$ser data gwdps_prsl=Statein%prsl gwdps_prslk=Statein%prslk gwdps_phii=Statein%phii 
         !$ser data gwdps_phil=Statein%phil gwdps_delt=dtp gwdps_hprime=Sfcprop%hprime(1,1) gwdps_oc=oc
