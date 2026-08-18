@@ -1,5 +1,8 @@
 module module_physics_driver
 
+  !$ser verbatim use mpi
+  !$ser verbatim USE m_serialize, ONLY: fs_is_serialization_on
+
   use machine,               only: kind_phys
   use physcons,              only: con_cp, con_fvirt, con_g, con_rd, &
                                    con_rv, con_hvap, con_hfus,       &
@@ -1697,7 +1700,14 @@ module module_physics_driver
 
       real(kind=kind_phys), dimension(size(Grid%xlon,1),Model%levs,Model%nctp) ::  &
            sigmai, vverti
+
+      !$ser verbatim integer :: mpi_rank, ier
+      !$ser verbatim logical :: ser_on
 !
+      !$ser verbatim ser_on = fs_is_serialization_on()
+      !$ser verbatim call mpi_comm_rank(MPI_COMM_WORLD, mpi_rank, ier)
+      !$ser verbatim print*, 'INFO: inside GFS_physics_driver_up, serialization is ', ser_on
+
       me     = Model%me
       ix     = size(Grid%xlon,1)
       im     = size(Grid%xlon,1)
@@ -2393,6 +2403,15 @@ module module_physics_driver
       
 !     write(0,*)' before gwd clstp=',clstp,' kdt=',kdt,' lat=',lat
       if (ANY(Model%cdmbgwd > 0.)) then 
+        !$ser savepoint GWDPS-In
+        !$ser data gwdps_a=Statemid%stored_dvdt gwdps_b=Statemid%stored_dudt gwdps_c=Statemid%stored_dtdt
+        !$ser data gwdps_u=Statein%ugrs gwdps_v=Statein%vgrs gwdps_q=Statein%qgrs gwdps_q=Statein%qgrs
+        !$ser data gwdps_kpbl=Statemid%stored_kpbl gwdps_prsi=Statein%prsi gwdps_delp=Statemid%stored_del
+        !$ser data gwdps_prsl=Statein%prsl gwdps_prslk=Statein%prslk gwdps_phii=Statein%phii 
+        !$ser data gwdps_phil=Statein%phil gwdps_delt=dtp gwdps_hprime=Sfcprop%hprime(1,1) gwdps_oc=oc
+        !$ser data gwdps_oa4=oa4 gwdps_clx=clx gwdps_theta=theta gwdps_sigma=sigma gwdps_gamma=gamma
+        !$ser data gwdps_elvmax=elvmax gwdps_dusfcg=dusfcg gwdps_dvsfcg=dvsfcg gwdpslonr=lonr gwdps_nmtvr=nmtvr
+        !$ser data gwdps_cdmbgwd=cdmbgwd gwdps_gwd_p_crit=gwd_p_crit
          call gwdps(im, ix, im, levs, Statemid%stored_dvdt, Statemid%stored_dudt, Statemid%stored_dtdt,     &
                  Statein%ugrs, Statein%vgrs, Statein%tgrs,  &
                  Statein%qgrs, Statemid%stored_kpbl, Statein%prsi, Statemid%stored_del,     &
@@ -2403,6 +2422,9 @@ module module_physics_driver
                  con_g, con_cp, con_rd, con_rv, Model%lonr, &
                  Model%nmtvr, Model%cdmbgwd, me, lprnt,ipr, &
                  Model%gwd_p_crit, Diag%zmtnblck)
+        !$ser savepoint GWDPS-Out
+        !$ser data gwdps_a=Statemid%stored_dvdt gwdps_b=Statemid%stored_dudt gwdps_c=Statemid%stored_dtdt
+        !$ser data gwdps_dusfcg=dusfcg gwdps_dvsfcg=dvsfcg
       endif
 
 !     if (lprnt)  print *,' dudtg=',dudt(ipr,:)
@@ -2473,6 +2495,10 @@ module module_physics_driver
       if ((Model%ntoz > 0) .and. (ntrac >= Model%ntoz)) then
          dq3dt_loc = 0.0
         if (oz_coeff > 4) then
+          !$ser savepoint OZPhys15-In
+          !$ser data levozp=levozp delt=dtp ozi=Stateout%gq0(:,:,Model%ntoz) ozo=Stateout%gq0(:,:,Model%ntoz)
+          !$ser data tin=Stateout%gt0 ozpres=oz_pres prsl=Statein%prsl ozpl=Statemid%ozpl ozcoef=oz_coeff
+          !$ser data delp=Statemid%stored_del ozp=dq3dt_loc
           call ozphys_2015 (ix, im, levs, levozp, dtp,               &
                             Stateout%gq0(1,1,Model%ntoz),            &
                             Stateout%gq0(1,1,Model%ntoz),            &
@@ -2485,6 +2511,8 @@ module module_physics_driver
             Diag%dq3dt(:,:,8) = dq3dt_loc(:,:,3)
             Diag%dq3dt(:,:,9) = dq3dt_loc(:,:,4)
           endif
+          !$ser savepoint OZPhys15-Out
+          !$ser data ozo=Stateout%gq0(:,:,Model%ntoz) ozp=dq3dt_loc
         else
           call ozphys (ix, im, levs, levozp, dtp,                 &
                        Stateout%gq0(1,1,Model%ntoz),              &
